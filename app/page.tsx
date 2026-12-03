@@ -37,6 +37,14 @@ const ROUTES = [
       "Flushes the document shell immediately while async Server Components stream in progressively.",
   },
   {
+    path: "/image",
+    mode: "Image",
+    badgeClass: "bg-sky-50 text-sky-800 border-sky-200",
+    directive: "next/image (/_next/image)",
+    summary:
+      "Tests runtime image resizing and format negotiation for remote URLs, static imports, and public paths.",
+  },
+  {
     path: "/api-demo",
     mode: "API Routes",
     badgeClass: "bg-zinc-100 text-zinc-800 border-zinc-200",

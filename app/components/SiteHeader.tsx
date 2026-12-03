@@ -9,6 +9,7 @@ const NAV_ITEMS = [
   { href: "/isr", label: "ISR" },
   { href: "/ssr", label: "SSR" },
   { href: "/streaming", label: "Streaming" },
+  { href: "/image", label: "Image" },
   { href: "/api-demo", label: "API" },
   { href: "/actions", label: "Server Actions" },
 ];
