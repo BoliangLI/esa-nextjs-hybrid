@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { T } from "../i18n/LocaleProvider";
+import type { MessageKey } from "../i18n/messages";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +14,7 @@ function wait(ms: number) {
 }
 
 interface StreamStageProps {
-  title: string;
+  stageIndex: number;
   stageNumber: string;
   delayMs: number;
   shellStartMs: number;
@@ -20,7 +22,7 @@ interface StreamStageProps {
 }
 
 async function StreamedStage({
-  title,
+  stageIndex,
   stageNumber,
   delayMs,
   shellStartMs,
@@ -30,10 +32,10 @@ async function StreamedStage({
   const completedAt = Date.now();
   const elapsed = completedAt - shellStartMs;
 
-  const rows = [
-    { label: "Boundary", value: boundaryLabel },
-    { label: "Simulated Delay", value: `${delayMs} ms` },
-    { label: "Server Runtime", value: `Node ${process.version}` },
+  const rows: Array<{ labelKey: MessageKey; value: string }> = [
+    { labelKey: "streaming.row.boundary", value: boundaryLabel },
+    { labelKey: "streaming.row.delay", value: `${delayMs} ms` },
+    { labelKey: "streaming.row.runtime", value: `Node ${process.version}` },
   ];
 
   return (
@@ -43,7 +45,9 @@ async function StreamedStage({
           <span className="font-mono text-xs font-semibold text-emerald-700">
             {stageNumber}
           </span>
-          <h2 className="text-sm font-semibold text-[var(--ink)]">{title}</h2>
+          <h2 className="text-sm font-semibold text-[var(--ink)]">
+            <T k="streaming.stageTitle" vars={{ index: stageIndex }} />
+          </h2>
         </div>
         <div className="flex items-center gap-3 font-mono text-xs">
           <span className="text-[var(--ink-muted)]">
@@ -57,9 +61,9 @@ async function StreamedStage({
 
       <dl className="mt-4 grid gap-3 sm:grid-cols-3">
         {rows.map((row) => (
-          <div key={row.label}>
+          <div key={row.labelKey}>
             <dt className="text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
-              {row.label}
+              <T k={row.labelKey} />
             </dt>
             <dd className="mt-1 font-mono text-xs font-medium text-[var(--ink)]">
               {row.value}
@@ -73,11 +77,11 @@ async function StreamedStage({
 
 function StageSkeleton({
   stageNumber,
-  title,
+  stageIndex,
   expectedMs,
 }: {
   stageNumber: string;
-  title: string;
+  stageIndex: number;
   expectedMs: number;
 }) {
   return (
@@ -88,11 +92,11 @@ function StageSkeleton({
             {stageNumber}
           </span>
           <span className="text-sm font-medium text-[var(--ink-secondary)]">
-            {title}
+            <T k="streaming.stageTitle" vars={{ index: stageIndex }} />
           </span>
         </div>
         <span className="font-mono text-xs text-[var(--ink-muted)]">
-          Streaming (~{expectedMs} ms)...
+          <T k="streaming.stageLoading" vars={{ ms: expectedMs }} />
         </span>
       </div>
       <div className="mt-2 grid gap-3 sm:grid-cols-3">
@@ -113,22 +117,21 @@ export default function StreamingPage() {
       <header className="border-t-2 border-[var(--ink)] pt-5">
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded-xs border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-mono text-[11px] font-medium text-emerald-800">
-            Streaming SSR
+            <T k="streaming.badge" />
           </span>
           <span className="font-mono text-xs text-[var(--ink-muted)]">
-            React &lt;Suspense&gt; + HTTP chunked transfer
+            <T k="streaming.directive" />
           </span>
         </div>
         <h1 className="mt-3 text-2xl font-semibold tracking-tight text-[var(--ink)]">
-          Progressive HTML Streaming
+          <T k="streaming.title" />
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--ink-secondary)]">
-          The outer shell below flushes immediately at{" "}
+          <T k="streaming.descPrefix" />
           <code className="rounded-xs bg-[var(--surface-subtle)] px-1 py-0.5 font-mono text-xs">
             {shellIso}
           </code>
-          . Three independent async Server Components resolve at staggered intervals
-          (300 ms, 900 ms, 1600 ms) and stream into place without blocking Time to First Byte.
+          <T k="streaming.descSuffix" />
         </p>
       </header>
 
@@ -137,14 +140,14 @@ export default function StreamingPage() {
           fallback={
             <StageSkeleton
               stageNumber="01"
-              title="Async Server Component #1"
+              stageIndex={1}
               expectedMs={300}
             />
           }
         >
           <StreamedStage
             stageNumber="01"
-            title="Async Server Component #1"
+            stageIndex={1}
             delayMs={300}
             shellStartMs={shellStartMs}
             boundaryLabel="React <Suspense> #1"
@@ -155,14 +158,14 @@ export default function StreamingPage() {
           fallback={
             <StageSkeleton
               stageNumber="02"
-              title="Async Server Component #2"
+              stageIndex={2}
               expectedMs={900}
             />
           }
         >
           <StreamedStage
             stageNumber="02"
-            title="Async Server Component #2"
+            stageIndex={2}
             delayMs={900}
             shellStartMs={shellStartMs}
             boundaryLabel="React <Suspense> #2"
@@ -173,14 +176,14 @@ export default function StreamingPage() {
           fallback={
             <StageSkeleton
               stageNumber="03"
-              title="Async Server Component #3"
+              stageIndex={3}
               expectedMs={1600}
             />
           }
         >
           <StreamedStage
             stageNumber="03"
-            title="Async Server Component #3"
+            stageIndex={3}
             delayMs={1600}
             shellStartMs={shellStartMs}
             boundaryLabel="React <Suspense> #3"

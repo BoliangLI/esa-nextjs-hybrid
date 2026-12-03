@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useLocale } from "../i18n/LocaleProvider";
 
 interface ResponseRecord {
   id: string;
@@ -10,6 +11,7 @@ interface ResponseRecord {
   latencyMs: number;
   headers: Record<string, string>;
   body: string;
+  isNetworkFallback?: boolean;
   at: string;
 }
 
@@ -24,6 +26,7 @@ const DEFAULT_ECHO_BODY = JSON.stringify(
 );
 
 export function ApiWorkbench() {
+  const { t } = useLocale();
   const [label, setLabel] = useState("edge-probe");
   const [echoPayload, setEchoPayload] = useState(DEFAULT_ECHO_BODY);
   const [busy, setBusy] = useState<"GET" | "POST" | null>(null);
@@ -76,6 +79,7 @@ export function ApiWorkbench() {
       setActive(record);
       setHistory((prev) => [record, ...prev].slice(0, 6));
     } catch (err) {
+      const isError = err instanceof Error;
       const record: ResponseRecord = {
         id: crypto.randomUUID().slice(0, 6),
         method,
@@ -83,7 +87,8 @@ export function ApiWorkbench() {
         status: 0,
         latencyMs: Math.round(performance.now() - start),
         headers: {},
-        body: err instanceof Error ? err.message : "Network error",
+        body: isError ? err.message : "",
+        isNetworkFallback: !isError,
         at: new Date().toISOString().slice(11, 19),
       };
       setActive(record);
@@ -102,17 +107,16 @@ export function ApiWorkbench() {
               GET /api/time
             </span>
             <span className="font-mono text-[11px] text-[var(--ink-muted)]">
-              Query Inspection
+              {t("api.get.tag")}
             </span>
           </div>
           <p className="mt-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
-            Returns live server UTC time, unix milliseconds, Node runtime version, and
-            a per-request identifier.
+            {t("api.get.description")}
           </p>
 
           <label className="mt-4 block">
             <span className="text-[11px] font-medium uppercase tracking-wider text-[var(--ink-muted)]">
-              label query parameter
+              {t("api.get.label")}
             </span>
             <input
               type="text"
@@ -129,7 +133,7 @@ export function ApiWorkbench() {
             disabled={busy !== null}
             className="mt-4 inline-flex cursor-pointer items-center rounded-sm bg-[var(--ink)] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-zinc-800 disabled:opacity-60"
           >
-            {busy === "GET" ? "Sending..." : "Send GET Request"}
+            {busy === "GET" ? t("api.get.button.busy") : t("api.get.button.idle")}
           </button>
         </div>
 
@@ -139,17 +143,16 @@ export function ApiWorkbench() {
               POST /api/echo
             </span>
             <span className="font-mono text-[11px] text-[var(--ink-muted)]">
-              JSON + SHA-256 Digest
+              {t("api.post.tag")}
             </span>
           </div>
           <p className="mt-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
-            Validates a JSON payload on the server, computes its Web Crypto SHA-256 hash,
-            and echoes the normalized structure.
+            {t("api.post.description")}
           </p>
 
           <label className="mt-4 block">
             <span className="text-[11px] font-medium uppercase tracking-wider text-[var(--ink-muted)]">
-              JSON request body
+              {t("api.post.label")}
             </span>
             <textarea
               rows={5}
@@ -165,7 +168,9 @@ export function ApiWorkbench() {
             disabled={busy !== null}
             className="mt-3 inline-flex cursor-pointer items-center rounded-sm bg-[var(--accent)] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60"
           >
-            {busy === "POST" ? "Sending..." : "Send POST Request"}
+            {busy === "POST"
+              ? t("api.post.button.busy")
+              : t("api.post.button.idle")}
           </button>
         </div>
       </div>
@@ -173,7 +178,7 @@ export function ApiWorkbench() {
       <section className="rounded-sm border border-[var(--border)] bg-[var(--surface)]">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] px-5 py-3">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
-            Response Inspector
+            {t("api.inspector.heading")}
           </h2>
           {active && (
             <div className="flex flex-wrap items-center gap-3 font-mono text-xs">
@@ -209,12 +214,12 @@ export function ApiWorkbench() {
               ))}
             </dl>
             <pre className="m-0 overflow-x-auto rounded-xs border border-[var(--border)] bg-[var(--bg)] p-4 font-mono text-xs leading-relaxed text-[var(--ink)]">
-              {active.body}
+              {active.isNetworkFallback ? t("api.networkError") : active.body}
             </pre>
           </div>
         ) : (
           <div className="px-5 py-8 text-center font-mono text-xs text-[var(--ink-muted)]">
-            Send a GET or POST request above to inspect the live server response.
+            {t("api.inspector.empty")}
           </div>
         )}
       </section>
@@ -223,7 +228,7 @@ export function ApiWorkbench() {
         <section className="rounded-sm border border-[var(--border)] bg-[var(--surface)]">
           <div className="border-b border-[var(--border)] px-5 py-3">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
-              Recent Calls
+              {t("api.history.heading")}
             </h2>
           </div>
           <div className="divide-y divide-[var(--border)]">

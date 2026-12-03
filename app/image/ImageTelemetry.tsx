@@ -1,15 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useLocale } from "../i18n/LocaleProvider";
 
 interface Props {
   targetId: string;
 }
 
 export function ImageTelemetry({ targetId }: Props) {
+  const { t } = useLocale();
   const [info, setInfo] = useState<{
     src: string;
-    natural: string;
+    natural: string | null;
     rendered: string;
   } | null>(null);
 
@@ -33,7 +35,7 @@ export function ImageTelemetry({ targetId }: Props) {
         natural:
           img.naturalWidth > 0
             ? `${img.naturalWidth} × ${img.naturalHeight}px`
-            : "Loading...",
+            : null,
         rendered: `${Math.round(img.clientWidth)} × ${Math.round(img.clientHeight)}px`,
       });
     };
@@ -49,7 +51,7 @@ export function ImageTelemetry({ targetId }: Props) {
   if (!info) {
     return (
       <div className="mt-3 rounded-xs border border-[var(--border)] bg-[var(--bg)] px-3 py-2 font-mono text-[11px] text-[var(--ink-muted)]">
-        Waiting for image load...
+        {t("image.telemetry.waiting")}
       </div>
     );
   }
@@ -57,11 +59,17 @@ export function ImageTelemetry({ targetId }: Props) {
   return (
     <div className="mt-3 space-y-1.5 rounded-xs border border-[var(--border)] bg-[var(--bg)] px-3 py-2.5 font-mono text-[11px]">
       <div className="flex items-start justify-between gap-2">
-        <span className="shrink-0 text-[var(--ink-muted)]">Decoded</span>
-        <span className="text-[var(--ink)]">{info.natural}</span>
+        <span className="shrink-0 text-[var(--ink-muted)]">
+          {t("image.telemetry.decoded")}
+        </span>
+        <span className="text-[var(--ink)]">
+          {info.natural ?? t("image.telemetry.loading")}
+        </span>
       </div>
       <div className="flex items-start justify-between gap-2">
-        <span className="shrink-0 text-[var(--ink-muted)]">Resolved URL</span>
+        <span className="shrink-0 text-[var(--ink-muted)]">
+          {t("image.telemetry.resolvedUrl")}
+        </span>
         <a
           href={info.src}
           target="_blank"

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useLocale } from "../i18n/LocaleProvider";
 
 interface ElapsedClockProps {
   generatedAt: string;
@@ -11,6 +12,7 @@ export function ElapsedClock({
   generatedAt,
   revalidateSeconds,
 }: ElapsedClockProps) {
+  const { t } = useLocale();
   const [now, setNow] = useState<number | null>(null);
 
   useEffect(() => {
@@ -39,16 +41,18 @@ export function ElapsedClock({
     <div className="rounded-sm border border-[var(--border)] bg-[var(--surface)] p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <span className="text-xs font-medium uppercase tracking-wider text-[var(--ink-muted)]">
-          Browser Clock vs. Server Snapshot
+          {t("clock.heading")}
         </span>
         <span className="font-mono text-xs text-[var(--ink-secondary)]">
-          {now ? new Date(now).toISOString() : "Synchronizing..."}
+          {now ? new Date(now).toISOString() : t("clock.synchronizing")}
         </span>
       </div>
 
       <div className="mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-2">
         <div>
-          <div className="text-xs text-[var(--ink-muted)]">Age of rendered HTML</div>
+          <div className="text-xs text-[var(--ink-muted)]">
+            {t("clock.ageLabel")}
+          </div>
           <div className="mt-0.5 font-mono text-xl font-semibold text-[var(--ink)]">
             {elapsedSec !== null ? `${elapsedSec}s` : "--"}
           </div>
@@ -56,12 +60,20 @@ export function ElapsedClock({
 
         {revalidateSeconds !== undefined && (
           <div>
-            <div className="text-xs text-[var(--ink-muted)]">Revalidation Window</div>
+            <div className="text-xs text-[var(--ink-muted)]">
+              {t("clock.windowLabel")}
+            </div>
             <div className="mt-0.5 font-mono text-sm font-medium text-[var(--ink)]">
               {elapsedSec !== null
                 ? isStale
-                  ? `Expired (${elapsedSec}s / ${revalidateSeconds}s) — reload to regenerate`
-                  : `Fresh (${elapsedSec}s / ${revalidateSeconds}s)`
+                  ? t("clock.expired", {
+                      elapsed: elapsedSec,
+                      window: revalidateSeconds,
+                    })
+                  : t("clock.fresh", {
+                      elapsed: elapsedSec,
+                      window: revalidateSeconds,
+                    })
                 : `${revalidateSeconds}s`}
             </div>
           </div>

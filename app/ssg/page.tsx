@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { ElapsedClock } from "../components/ElapsedClock";
+import { T } from "../i18n/LocaleProvider";
+import type { MessageKey } from "../i18n/messages";
 
 export const dynamic = "force-static";
 
@@ -11,21 +13,26 @@ export default function SsgPage() {
   const generatedAt = new Date().toISOString();
   const buildId = `ssg-${generatedAt.slice(11, 19).replaceAll(":", "")}`;
 
-  const buildFacts = [
+  const buildFacts: Array<{
+    fieldKey: MessageKey;
+    value?: string;
+    valueKey?: MessageKey;
+    noteKey: MessageKey;
+  }> = [
     {
-      field: "Route Segment Config",
+      fieldKey: "ssg.fact.config.field",
       value: 'export const dynamic = "force-static"',
-      note: "Forces static HTML generation during next build.",
+      noteKey: "ssg.fact.config.note",
     },
     {
-      field: "Build Node Runtime",
+      fieldKey: "ssg.fact.runtime.field",
       value: `Node ${process.version}`,
-      note: "Captured once when the static HTML artifact was produced.",
+      noteKey: "ssg.fact.runtime.note",
     },
     {
-      field: "Revalidation Policy",
-      value: "None (immutable until next build)",
-      note: "Reloading in production always serves the same timestamp and token.",
+      fieldKey: "ssg.fact.policy.field",
+      valueKey: "ssg.fact.policy.value",
+      noteKey: "ssg.fact.policy.note",
     },
   ];
 
@@ -34,29 +41,28 @@ export default function SsgPage() {
       <header className="border-t-2 border-[var(--ink)] pt-5">
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded-xs border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-medium text-slate-700">
-            SSG
+            <T k="ssg.badge" />
           </span>
           <span className="font-mono text-xs text-[var(--ink-muted)]">
             export const dynamic = &quot;force-static&quot;
           </span>
         </div>
         <h1 className="mt-3 text-2xl font-semibold tracking-tight text-[var(--ink)]">
-          Static Site Generation
+          <T k="ssg.title" />
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--ink-secondary)]">
-          This route is compiled into static HTML during{" "}
+          <T k="ssg.descPrefix" />
           <code className="rounded-xs bg-[var(--surface-subtle)] px-1 py-0.5 text-xs">
             next build
           </code>
-          . Reload the page in production mode: the generated timestamp below stays frozen
-          while the browser clock continues advancing.
+          <T k="ssg.descSuffix" />
         </p>
       </header>
 
       <section className="grid gap-4 sm:grid-cols-3">
         <div className="rounded-sm border border-[var(--border)] bg-[var(--surface)] p-4">
           <div className="text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
-            Generated At (UTC)
+            <T k="ssg.card.generatedAt" />
           </div>
           <div className="mt-1.5 font-mono text-sm font-semibold text-[var(--ink)]">
             {generatedAt}
@@ -64,7 +70,7 @@ export default function SsgPage() {
         </div>
         <div className="rounded-sm border border-[var(--border)] bg-[var(--surface)] p-4">
           <div className="text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
-            Snapshot Token
+            <T k="ssg.card.snapshotToken" />
           </div>
           <div className="mt-1.5 font-mono text-sm font-semibold text-[var(--ink)]">
             {buildId}
@@ -72,7 +78,7 @@ export default function SsgPage() {
         </div>
         <div className="rounded-sm border border-[var(--border)] bg-[var(--surface)] p-4">
           <div className="text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
-            Build Runtime
+            <T k="ssg.card.buildRuntime" />
           </div>
           <div className="mt-1.5 font-mono text-sm font-semibold text-[var(--ink)]">
             Node {process.version}
@@ -85,23 +91,23 @@ export default function SsgPage() {
       <section className="rounded-sm border border-[var(--border)] bg-[var(--surface)]">
         <div className="border-b border-[var(--border)] px-5 py-3">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
-            Build Artifact Metadata
+            <T k="ssg.meta.heading" />
           </h2>
         </div>
         <div className="divide-y divide-[var(--border)]">
           {buildFacts.map((item) => (
             <div
-              key={item.field}
+              key={item.fieldKey}
               className="grid gap-2 px-5 py-3.5 sm:grid-cols-12 sm:items-center"
             >
               <div className="text-xs font-semibold text-[var(--ink)] sm:col-span-3">
-                {item.field}
+                <T k={item.fieldKey} />
               </div>
               <div className="font-mono text-xs text-[var(--accent)] sm:col-span-4">
-                {item.value}
+                {item.valueKey ? <T k={item.valueKey} /> : item.value}
               </div>
               <div className="text-xs text-[var(--ink-secondary)] sm:col-span-5">
-                {item.note}
+                <T k={item.noteKey} />
               </div>
             </div>
           ))}

@@ -9,9 +9,12 @@ export interface NoteEntry {
   createdAt: string;
 }
 
+export type ActionMessageCode = "cleared" | "empty" | "stored" | null;
+
 export interface ActionState {
   notes: NoteEntry[];
-  message: string;
+  messageCode: ActionMessageCode;
+  messageParam?: string;
   updatedAt: string | null;
 }
 
@@ -41,7 +44,7 @@ export async function addNoteAction(
     cookieStore.delete(COOKIE_NAME);
     return {
       notes: [],
-      message: "Cleared cookie-backed notes on the server.",
+      messageCode: "cleared",
       updatedAt: new Date().toISOString(),
     };
   }
@@ -52,7 +55,7 @@ export async function addNoteAction(
   if (!text) {
     return {
       notes: existing,
-      message: "Enter a note message before submitting.",
+      messageCode: "empty",
       updatedAt: new Date().toISOString(),
     };
   }
@@ -75,7 +78,8 @@ export async function addNoteAction(
 
   return {
     notes: nextNotes,
-    message: `Stored note ${entry.id} via Server Action.`,
+    messageCode: "stored",
+    messageParam: entry.id,
     updatedAt: entry.createdAt,
   };
 }
